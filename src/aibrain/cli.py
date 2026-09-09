@@ -1,0 +1,67 @@
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+from pathlib import Path
+
+from .events import EventType
+from .runtime import Brain
+from .server import serve
+
+
+EXAMPLE_CONFIG = """runtime:
+  host: 127.0.0.1
+  port: 8765
+  data_dir: .aibrain
+memory:
+  vault_path: vault
+  max_context_chars: 6000
+  write_threshold: 0.82
+repo:
+  allowed_roots:
+    - .
+providers:
+  llm:
+    base_url: ""
+    model: demo
+    api_key_env: AIBRAIN_API_KEY
+"""
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="aibrain", description="Voice-first AI brain runtime")
+    parser.add_argument("--config", help="Path to brain.yaml or JSON config")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("run", help="Start the local voice UI")
+    sub.add_parser("doctor", help="Check runtime configuration")
+    sub.add_parser("init", help="Create brain.yaml and local data folders")
+    chat = sub.add_parser("chat", help="Send one text turn")
+    chat.add_argument("message")
+    args = parser.parse_args()
+
+    if args.command == "init":
+        target = Path(args.config or "brain.yaml")
+        if target.exists():
+            raise SystemExit(f"Refusing to overwrite {target}")
+        target.write_text(EXAMPLE_CONFIG, encoding="utf-8")
+        Brain.from_config(str(target))
+        print(f"Created {target}, .aibrain/, and vault/")
+        return
+    brain = Brain.from_config(args.config)
+    if args.command == "doctor":
+        print(json.dumps({"providers": brain.registry.names, "roots": [str(p) for p in brain.config.allowed_roots], "vault": str(brain.config.vault_path), "metrics": brain.evaluation.summary()}, indent=2))
+    elif args.command == "run":
+        serve(brain)
+    elif args.command == "chat":
+        async def chat_once() -> None:
+            async for event in brain.stream(args.message):
+                if event.type == EventType.TOKEN:
+                    print(event.data["text"], end="", flush=True)
+            print()
+        asyncio.run(chat_once())
+
+
+if __name__ == "__main__":
+    main()
+

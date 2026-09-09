@@ -1,0 +1,7 @@
+.aibrain/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+.venv/
+vault/memory-*.md
+

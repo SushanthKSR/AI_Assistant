@@ -1,0 +1,18 @@
+runtime:
+  host: 127.0.0.1
+  port: 8765
+  data_dir: .aibrain
+memory:
+  vault_path: vault
+  max_context_chars: 6000
+  write_threshold: 0.82
+repo:
+  allowed_roots:
+    - .
+providers:
+  llm:
+    # Set this to any OpenAI-compatible /v1 endpoint. Empty uses the keyless demo provider.
+    base_url: ""
+    model: demo
+    api_key_env: AIBRAIN_API_KEY
+
