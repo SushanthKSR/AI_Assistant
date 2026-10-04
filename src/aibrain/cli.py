@@ -14,6 +14,8 @@ EXAMPLE_CONFIG = """runtime:
   host: 127.0.0.1
   port: 8765
   data_dir: .aibrain
+  max_history_messages: 12
+  max_history_chars: 12000
 memory:
   vault_path: vault
   max_context_chars: 6000
@@ -26,6 +28,10 @@ providers:
     base_url: ""
     model: demo
     api_key_env: AIBRAIN_API_KEY
+  stt:
+    base_url: ""
+    model: whisper-1
+    api_key_env: AIBRAIN_STT_API_KEY
 """
 
 
@@ -50,7 +56,10 @@ def main() -> None:
         return
     brain = Brain.from_config(args.config)
     if args.command == "doctor":
-        print(json.dumps({"providers": brain.registry.names, "roots": [str(p) for p in brain.config.allowed_roots], "vault": str(brain.config.vault_path), "metrics": brain.evaluation.summary()}, indent=2))
+        provider = asyncio.run(brain.validate_configured_provider())
+        print(json.dumps({"provider": provider, "roots": [str(p) for p in brain.config.allowed_roots], "vault": str(brain.config.vault_path), "metrics": brain.evaluation.summary()}, indent=2))
+        if provider["validation"]["status"] == "error":
+            raise SystemExit(1)
     elif args.command == "run":
         serve(brain)
     elif args.command == "chat":
@@ -64,4 +73,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

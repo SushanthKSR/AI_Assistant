@@ -71,7 +71,12 @@ class BrainConfig:
     model_base_url: str = ""
     model_name: str = "demo"
     api_key_env: str = "AIBRAIN_API_KEY"
+    speech_base_url: str = ""
+    speech_model: str = "whisper-1"
+    speech_api_key_env: str = "AIBRAIN_STT_API_KEY"
     max_context_chars: int = 6000
+    max_history_chars: int = 12000
+    max_history_messages: int = 12
     memory_write_threshold: float = 0.82
     host: str = "127.0.0.1"
     port: int = 8765
@@ -95,6 +100,7 @@ class BrainConfig:
         memory = raw.get("memory", {})
         repo = raw.get("repo", {})
         model = raw.get("providers", {}).get("llm", {})
+        speech = raw.get("providers", {}).get("stt", {})
         base = source.parent
         resolve = lambda value: (base / os.path.expanduser(value)).resolve() if not Path(os.path.expanduser(value)).is_absolute() else Path(os.path.expanduser(value)).resolve()
         return cls(
@@ -104,7 +110,12 @@ class BrainConfig:
             model_base_url=model.get("base_url", ""),
             model_name=model.get("model", "demo"),
             api_key_env=model.get("api_key_env", "AIBRAIN_API_KEY"),
+            speech_base_url=speech.get("base_url", ""),
+            speech_model=speech.get("model", "whisper-1"),
+            speech_api_key_env=speech.get("api_key_env", "AIBRAIN_STT_API_KEY"),
             max_context_chars=int(memory.get("max_context_chars", 6000)),
+            max_history_chars=int(runtime.get("max_history_chars", 12000)),
+            max_history_messages=int(runtime.get("max_history_messages", 12)),
             memory_write_threshold=float(memory.get("write_threshold", 0.82)),
             host=runtime.get("host", "127.0.0.1"),
             port=int(runtime.get("port", 8765)),
@@ -113,6 +124,10 @@ class BrainConfig:
     @property
     def api_key(self) -> str:
         return os.getenv(self.api_key_env, "")
+
+    @property
+    def speech_api_key(self) -> str:
+        return os.getenv(self.speech_api_key_env, "")
 
     def ensure_dirs(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)

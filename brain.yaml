@@ -2,6 +2,9 @@ runtime:
   host: 127.0.0.1
   port: 8765
   data_dir: .aibrain
+  # Recent turns sent back to the model for one-to-one conversation continuity.
+  max_history_messages: 12
+  max_history_chars: 12000
 memory:
   vault_path: vault
   max_context_chars: 6000
@@ -12,7 +15,13 @@ repo:
 providers:
   llm:
     # Set this to any OpenAI-compatible /v1 endpoint. Empty uses the keyless demo provider.
+    # Keep credentials out of this file; api_key_env names the environment variable to read.
     base_url: ""
     model: demo
     api_key_env: AIBRAIN_API_KEY
-
+  stt:
+    # Optional OpenAI-compatible /audio/transcriptions endpoint for reliable voice input.
+    # Local faster-whisper servers commonly use http://127.0.0.1:<port>/v1.
+    base_url: ""
+    model: whisper-1
+    api_key_env: AIBRAIN_STT_API_KEY

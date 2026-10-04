@@ -15,12 +15,20 @@ aibrain --config brain.yaml run
 
 Open `http://127.0.0.1:8765` in Chrome or Edge and allow microphone access. The text interface works in every modern browser.
 
+Chrome and Edge can use their built-in speech recognition directly. Embedded browsers may report a `network` speech error because that browser service is unavailable. For a local/open-source fallback, open **Setup → Voice transcription** and connect an OpenAI-compatible Whisper endpoint. AI Brain will then record audio with the browser, send it only to that configured endpoint, and submit the returned transcript as the next chat message. Tap the voice control once to record and again to transcribe and send.
+
 The prototype starts with a deterministic demo provider, so the full pipeline can be exercised with no credentials. Try:
 
 - `Remember that Project Atlas launches on Friday`
 - `What do you remember about Atlas?`
 - `Search files for ProviderRegistry`
 - `Read file README.md`
+
+## One-to-one conversations
+
+Each browser tab keeps a private conversation ID for the current session. Successful chat turns are sent back to the model on the next turn, so follow-up questions can refer to earlier messages. **New conversation** clears that session's context without deleting durable memories.
+
+Conversation history is process-local and is not written to disk. `runtime.max_history_messages` and `runtime.max_history_chars` bound how much recent context is sent to the model. Different conversation IDs are isolated, and failed or interrupted replies are not added to history.
 
 The left utility rail opens fully functional panels for durable-memory search/write, repository content search/file reading, and live runtime diagnostics. The right telemetry rail shows context count, selected route, turn events, recent operations, latency, and provider health. The central core and bottom microphone control the same interruptible voice session; the audio utility toggles spoken replies.
 
@@ -32,7 +40,16 @@ Point `providers.llm.base_url` in `brain.yaml` at an OpenAI-compatible `/v1` end
 export AIBRAIN_API_KEY='your-provider-key'
 ```
 
-The real provider is primary. If it fails before producing output, the runtime falls back to the local demo provider. Secrets are never stored in the config or vault.
+Then validate the endpoint and credential before starting the UI:
+
+```bash
+aibrain --config brain.yaml doctor
+aibrain --config brain.yaml run
+```
+
+You can also open **System → Model uplink** in the UI, enter an API base URL, model, and optional key, and choose **Validate & Activate**. UI-provided keys live only in the running Python process; they are cleared from the form after each attempt, omitted from API responses and telemetry, and never written to `brain.yaml`, the vault, or the evaluation database. Add the non-secret URL/model to `brain.yaml` and use the named environment variable when you want the connection to survive a restart.
+
+Validation calls the endpoint's `GET /models` route and reports authentication, reachability, latency, and whether the selected model was listed. Activation happens only after validation succeeds. The real provider is then primary; if it fails before producing output, the runtime automatically falls back to the deterministic demo provider. Diagnostics distinguish the preferred provider chain from the provider that actually answered the latest chat turn.
 
 ## Architecture
 
@@ -72,3 +89,13 @@ python -m unittest discover -s tests -v
 ## Prototype scope
 
 This is an end-to-end product prototype, not a production voice stack. Browser speech APIs provide the shortest path to a real microphone and barge-in experience; production adapters for streaming STT/TTS, semantic vectors, repository patch validation, hardware probing, and packaged desktop binaries fit behind the same boundaries and are the next hardening phase.
+
+## Local voice output
+
+AI Brain defaults to the Apache-2.0 Kokoro-82M voice profile and expects an
+OpenAI-compatible local speech service at `http://127.0.0.1:7860/v1`. The
+Connections screen lets you change the endpoint, model, and voice. When Kokoro
+is not running, spoken replies fall back automatically to the best British-style
+voice installed by the operating system, so chat remains usable without a model
+download. A compatible local server and setup instructions are available from
+[KokoroTTS](https://github.com/hangry-labs/kokoroTTS).

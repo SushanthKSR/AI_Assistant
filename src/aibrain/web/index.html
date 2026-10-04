@@ -3,95 +3,167 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#02090e">
+  <meta name="theme-color" content="#0b0d10">
   <link rel="icon" href="data:,">
-  <title>AI Brain Command Center</title>
-  <link rel="stylesheet" href="/styles.css">
+  <title>AI Brain</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <canvas id="starfield" aria-hidden="true"></canvas>
-  <div class="scanlines" aria-hidden="true"></div>
   <div class="app-shell">
-    <header class="topbar glass">
-      <div class="identity"><span class="hex-logo">A</span><div><b>AI BRAIN</b><small>VOICE FIRST INTELLIGENCE</small></div></div>
-      <div class="top-status"><span class="status-chip"><i></i><span id="connection">SYSTEM ONLINE</span></span><span id="clock">00:00:00</span><span class="clearance">LOCAL // SECURE</span></div>
-    </header>
-
-    <nav class="utility-rail glass" aria-label="Utilities">
-      <button class="nav-button active" data-view="command" aria-label="Command center"><span>⌁</span><small>CORE</small></button>
-      <button class="nav-button" data-view="memory" aria-label="Memory utility"><span>◇</span><small>MEMORY</small></button>
-      <button class="nav-button" data-view="files" aria-label="File utility"><span>▱</span><small>FILES</small></button>
-      <button class="nav-button" data-view="systems" aria-label="System diagnostics"><span>⌬</span><small>SYSTEM</small></button>
-      <div class="rail-line"></div>
-      <button class="nav-button compact" id="audioToggle" aria-label="Toggle spoken replies"><span>◖</span><small>AUDIO</small></button>
-    </nav>
-
-    <main>
-      <section id="commandView" class="view active command-view">
-        <div class="hud-label top-left"><span>NEURAL INTERFACE</span><b>ACTIVE</b></div>
-        <div class="hud-label top-right"><span>LATENCY</span><b id="latency">—</b></div>
-        <div class="core-stage">
-          <div class="orbit orbit-outer"><i></i><i></i><i></i></div>
-          <div class="orbit orbit-mid"><i></i><i></i></div>
-          <button id="voiceCore" class="voice-core" aria-label="Start voice input"><span class="core-glow"></span><span class="core-grid"></span><span class="core-copy"><b id="coreState">READY</b><small>TAP TO SPEAK</small></span></button>
-          <div class="sound-bars" id="soundBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <button id="brandToggle" class="brand-mark" aria-label="Toggle sidebar" title="Toggle sidebar">A</button>
+        <div class="brand-copy"><strong>AI Brain</strong><span>Local coding assistant</span></div>
+        <button id="collapseSidebar" class="icon-button collapse-button" aria-label="Collapse sidebar">‹</button>
+      </div>
+      <nav class="nav-stack">
+        <div class="nav-group">
+          <span class="nav-label">Workspace</span>
+          <button class="nav-item active" data-view="assistant"><span class="nav-icon">⌁</span><span>Assistant</span><kbd>1</kbd></button>
+          <button class="nav-item" data-view="projects"><span class="nav-icon">▱</span><span>Projects</span><kbd>2</kbd></button>
+          <button class="nav-item" data-view="memory"><span class="nav-icon">◇</span><span>Memory</span><kbd>3</kbd></button>
         </div>
-        <div class="quick-actions">
-          <button data-prompt="Give me a concise system status report"><span>01</span>STATUS REPORT</button>
-          <button data-view-jump="memory"><span>02</span>ACCESS MEMORY</button>
-          <button data-view-jump="files"><span>03</span>SCAN REPOSITORY</button>
+        <div class="nav-group">
+          <span class="nav-label">System</span>
+          <button class="nav-item" data-view="connections"><span class="nav-icon">⌘</span><span>Connections</span><kbd>4</kbd></button>
+          <button class="nav-item" data-view="preferences"><span class="nav-icon">☷</span><span>Preferences</span><kbd>5</kbd></button>
+          <button class="nav-item" data-view="diagnostics"><span class="nav-icon">◌</span><span>Diagnostics</span><kbd>6</kbd></button>
         </div>
-        <section class="conversation glass" id="conversation">
-          <div class="welcome" id="welcome"><b>Good to see you.</b> All local systems are standing by. Speak or type a command.</div>
-          <div id="messages" aria-live="polite"></div>
-        </section>
-      </section>
-
-      <section id="memoryView" class="view utility-view">
-        <div class="section-title"><span>KNOWLEDGE MATRIX</span><h1>Durable memory</h1><p>Search, inspect, and add facts to your Obsidian-compatible knowledge vault.</p></div>
-        <div class="utility-grid">
-          <div class="glass utility-card"><h2>RECALL QUERY</h2><div class="inline-control"><input id="memoryQuery" placeholder="Project, person, decision…"><button id="memorySearch">SCAN</button></div><div id="memoryResults" class="result-stack"></div></div>
-          <div class="glass utility-card"><h2>WRITE MEMORY</h2><textarea id="memoryValue" rows="5" placeholder="A durable fact or decision worth retaining…"></textarea><button class="action" id="memorySave">COMMIT TO VAULT</button><p id="memoryFeedback" class="feedback"></p></div>
-        </div>
-      </section>
-
-      <section id="filesView" class="view utility-view">
-        <div class="section-title"><span>REPOSITORY INTELLIGENCE</span><h1>Workspace console</h1><p>Search and inspect approved project files through the least-privilege tool boundary.</p></div>
-        <div class="glass utility-card wide">
-          <div class="tab-row"><button class="tool-tab active" data-tool="file.search">SEARCH CONTENT</button><button class="tool-tab" data-tool="file.read">READ FILE</button></div>
-          <div class="inline-control"><input id="fileValue" placeholder="Text to find across approved roots"><button id="fileRun">EXECUTE</button></div>
-          <pre id="fileResults" class="terminal-output">Awaiting repository command…</pre>
-        </div>
-      </section>
-
-      <section id="systemsView" class="view utility-view">
-        <div class="section-title"><span>RUNTIME DIAGNOSTICS</span><h1>System matrix</h1><p>Live configuration, provider health, boundaries, and recent task performance.</p></div>
-        <div class="diagnostic-grid">
-          <article class="glass diag"><span>ACTIVE PROVIDER</span><b id="provider">CONNECTING</b><small>automatic fallback enabled</small></article>
-          <article class="glass diag"><span>COMPLETED TURNS</span><b id="turns">0</b><small id="successRate">0% success rate</small></article>
-          <article class="glass diag"><span>MEMORY NODES</span><b id="memoryCount">0</b><small>Markdown + SQLite FTS</small></article>
-          <article class="glass diag"><span>RUNTIME MODE</span><b id="runtimeMode">LOCAL</b><small>no Docker required</small></article>
-        </div>
-        <div class="glass system-detail"><h2>SECURITY PERIMETER</h2><dl id="systemDetails"></dl></div>
-      </section>
-    </main>
-
-    <aside class="telemetry glass">
-      <div class="panel-title"><span>LIVE TELEMETRY</span><i></i></div>
-      <div class="radar"><span></span><i></i><b>SYS</b></div>
-      <div class="mini-metrics"><div><span>UPLINK</span><b id="uplink">STABLE</b></div><div><span>CONTEXT</span><b id="contextCount">0 NODES</b></div><div><span>ROUTE</span><b id="routeName">STANDBY</b></div></div>
-      <h2>EVENT STREAM</h2><ol id="trace"><li><time>--:--:--</time><span>Awaiting command</span></li></ol>
-      <h2>RECENT OPERATIONS</h2><div id="activity" class="activity-list"><p>Telemetry buffer empty</p></div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="domain-note"><span>Coding</span><b>Active</b></div>
+        <p>Day-to-day, Reasoning, and Subjects are in development.</p>
+        <div class="connection-row"><i id="connectionDot"></i><span id="connection">Connecting…</span><b id="sideProvider">Demo</b></div>
+      </div>
     </aside>
 
-    <footer class="command-bar glass">
-      <button id="mic" class="mic-button" aria-label="Start voice input">◉</button>
-      <textarea id="input" rows="1" placeholder="ENTER DIRECTIVE OR SPEAK A COMMAND…"></textarea>
-      <button id="stop" class="stop-button" aria-label="Stop current response">■</button>
-      <button id="send" class="send-button" aria-label="Execute command">EXECUTE <span>↗</span></button>
-    </footer>
+    <main class="main-area">
+      <header class="topbar">
+        <div><p id="pageEyebrow">CODING</p><h1 id="pageTitle">Assistant</h1><span id="pageDescription">Work with your code, context, and tools.</span></div>
+        <div class="top-actions">
+          <button id="audioToggle" class="icon-button" aria-label="Toggle spoken replies">◖</button>
+          <button id="newConversation" class="secondary-button">New conversation</button>
+          <span class="provider-chip"><i></i><span id="headerProvider">Demo</span></span>
+        </div>
+      </header>
+
+      <section id="assistantView" class="view active assistant-view">
+        <div class="assistant-layout">
+          <section class="conversation-panel panel">
+            <div id="welcome" class="empty-state">
+              <div id="assistantOrb" class="assistant-orb" aria-label="Assistant ready">
+                <i class="orb-ring ring-one"></i><i class="orb-ring ring-two"></i><i class="orb-ring ring-three"></i>
+                <span class="orb-core"></span><span class="orb-scan"></span>
+              </div>
+              <small id="assistantState" class="assistant-state">READY</small>
+              <h2>What are we building?</h2>
+              <p>Ask a question, inspect the workspace, or continue a coding task.</p>
+              <div class="suggestion-row">
+                <button data-prompt="Summarize the architecture of this project">Summarize this project</button>
+                <button data-prompt="Review the current codebase and identify the next most important improvement">Find the next improvement</button>
+              </div>
+            </div>
+            <div id="messages" class="messages" aria-live="polite"></div>
+          </section>
+          <aside class="context-panel">
+            <div class="panel compact-card">
+              <div class="card-heading"><span>Current workspace</span><b class="status-tag good">READY</b></div>
+              <strong id="currentProject">Loading…</strong>
+              <small id="currentProjectPath">Approved local project</small>
+            </div>
+            <div class="panel compact-card">
+              <div class="card-heading"><span>Session</span><b id="sessionStatus" class="status-tag">IDLE</b></div>
+              <dl class="mini-list"><dt>Provider</dt><dd id="provider">Demo</dd><dt>Context</dt><dd id="contextCount">0 memories</dd><dt>Latency</dt><dd id="latency">—</dd></dl>
+            </div>
+            <div class="panel activity-card">
+              <div class="card-heading"><span>Activity</span><button data-view-jump="diagnostics">View all</button></div>
+              <ol id="trace"><li><i></i><span>Ready for a task</span><time>now</time></li></ol>
+            </div>
+          </aside>
+        </div>
+        <footer class="composer panel">
+          <button id="mic" class="icon-button mic-button" aria-label="Start voice input">●</button>
+          <textarea id="input" rows="1" placeholder="Ask AI Brain about your project…"></textarea>
+          <button id="stop" class="icon-button stop-button" aria-label="Stop current response">■</button>
+          <button id="send" class="primary-button">Send <span>↗</span></button>
+        </footer>
+      </section>
+
+      <section id="projectsView" class="view content-view">
+        <div class="section-intro"><div><p>WORKSPACES</p><h2>Projects</h2><span>Approved folders and isolated coding sessions live here.</span></div></div>
+        <div class="summary-grid three">
+          <article class="summary-card panel"><span>Approved projects</span><b id="projectCount">0</b><small>Accessible to the assistant</small></article>
+          <article class="summary-card panel"><span>Coding sessions</span><b id="codingSessionCount">0</b><small>Persistent local history</small></article>
+          <article class="summary-card panel"><span>Isolation</span><b>Worktree</b><small>Available when enabled</small></article>
+        </div>
+        <div class="panel section-panel"><div class="panel-header"><div><h3>Approved projects</h3><p>The assistant cannot read outside these roots.</p></div></div><div id="projectList" class="project-list"></div></div>
+        <div class="panel section-panel"><div class="panel-header"><div><h3>Recent coding sessions</h3><p>Tasks retain their lifecycle, review policy, and delivery choice.</p></div></div><div id="sessionList" class="table-list empty-list">No coding sessions yet.</div></div>
+      </section>
+
+      <section id="memoryView" class="view content-view">
+        <div class="section-intro"><div><p>KNOWLEDGE</p><h2>Memory</h2><span>Search local knowledge and decide which optional memory systems participate.</span></div></div>
+        <div class="split-grid">
+          <div class="panel section-panel"><div class="panel-header"><div><h3>Local memory</h3><p>Markdown remains the human-readable source of truth.</p></div></div><div class="search-row"><input id="memoryQuery" placeholder="Search decisions, facts, and context"><button id="memorySearch" class="secondary-button">Search</button></div><div id="memoryResults" class="result-stack"></div></div>
+          <div class="panel section-panel"><div class="panel-header"><div><h3>Add memory</h3><p>Save only information worth carrying forward.</p></div></div><textarea id="memoryValue" rows="6" placeholder="A durable decision, preference, or project fact…"></textarea><button class="primary-button full" id="memorySave">Save to vault</button><p id="memoryFeedback" class="feedback"></p></div>
+        </div>
+        <div class="panel section-panel"><div class="panel-header"><div><h3>Memory pipeline</h3><p>Every integration is optional. “Ask” means it cannot run until you decide.</p></div><span class="security-note">Local-first</span></div><div id="memoryProviders" class="integration-grid"></div></div>
+      </section>
+
+      <section id="connectionsView" class="view content-view">
+        <div class="section-intro"><div><p>SECURE CONNECTIONS</p><h2>Models & API keys</h2><span>Connection details persist locally. Keys are stored only in your operating system credential vault.</span></div></div>
+        <div class="connection-grid">
+          <article class="panel connection-card">
+            <div class="panel-header"><div><h3>Language model</h3><p>OpenAI-compatible chat and coding endpoint.</p></div><b id="providerStatus" class="status-tag">DEMO</b></div>
+            <div class="preset-strip"><button id="groqChatPreset"><span>Recommended free default</span><b>Groq · GPT-OSS 120B</b></button></div>
+            <label>API base URL<input id="providerUrl" inputmode="url" autocomplete="off" placeholder="https://api.groq.com/openai/v1"></label>
+            <label>Model<input id="providerModel" autocomplete="off" placeholder="openai/gpt-oss-120b"></label>
+            <label>API key<div class="password-field"><input id="providerKey" type="password" autocomplete="new-password" placeholder="Enter a new key or leave unchanged"><button data-reveal="providerKey" type="button">Show</button></div><small id="keyHint">Keys are never returned by the API.</small></label>
+            <div class="retention-box"><label class="check-row"><input id="persistProvider" type="checkbox" checked><span><b>Save connection details</b><small>Endpoint and model are saved locally.</small></span></label><label class="check-row"><input id="rememberProviderKey" type="checkbox"><span><b>Remember API key securely</b><small id="providerStorageHint">Uses the operating system credential vault.</small></span></label></div>
+            <div class="button-row"><button class="primary-button" id="connectProvider">Validate & connect</button><button class="secondary-button" id="validateProvider">Test only</button><button class="text-button" id="useDemo">Use demo</button></div>
+            <p id="providerFeedback" class="feedback"></p>
+          </article>
+
+          <article class="panel connection-card">
+            <div class="panel-header"><div><h3>Voice transcription</h3><p>Optional OpenAI-compatible transcription endpoint.</p></div><b id="speechStatus" class="status-tag">BROWSER</b></div>
+            <label>API base URL<input id="speechUrl" inputmode="url" autocomplete="off" placeholder="http://127.0.0.1:8000/v1"></label>
+            <label>Model<input id="speechModel" autocomplete="off" value="whisper-1"></label>
+            <label>API key<div class="password-field"><input id="speechKey" type="password" autocomplete="new-password" placeholder="Optional for local endpoints"><button data-reveal="speechKey" type="button">Show</button></div><small id="speechKeyHint">Keys are never returned by the API.</small></label>
+            <div class="retention-box"><label class="check-row"><input id="persistSpeech" type="checkbox" checked><span><b>Save connection details</b><small>Endpoint and model are saved locally.</small></span></label><label class="check-row"><input id="rememberSpeechKey" type="checkbox"><span><b>Remember API key securely</b><small id="speechStorageHint">Uses the operating system credential vault.</small></span></label></div>
+            <div class="button-row"><button class="primary-button" id="connectSpeech">Validate & connect</button></div>
+            <p id="speechFeedback" class="feedback">Browser speech recognition is used when no endpoint is connected.</p>
+          </article>
+
+          <article class="panel connection-card kokoro-card">
+            <div class="panel-header"><div><h3>Voice output</h3><p>Free, private neural speech powered by local Kokoro-82M.</p></div><b id="ttsStatus" class="status-tag">LOCAL</b></div>
+            <div class="preset-strip open-source-strip"><span>Default open-source voice</span><b>Kokoro · Apache-2.0</b></div>
+            <label>Local API base URL<input id="ttsUrl" inputmode="url" autocomplete="off" value="http://127.0.0.1:7860/v1"></label>
+            <label>Model<input id="ttsModel" autocomplete="off" value="kokoro"></label>
+            <label>Voice<select id="ttsVoice"><option value="bm_george">George · British male</option><option value="bm_lewis">Lewis · British male</option><option value="bf_emma">Emma · British female</option><option value="bf_isabella">Isabella · British female</option><option value="am_adam">Adam · American male</option></select></label>
+            <div class="button-row"><button class="primary-button" id="connectTts">Connect local Kokoro</button><a class="text-link" href="https://github.com/hangry-labs/kokoroTTS" target="_blank" rel="noreferrer">Setup guide ↗</a></div>
+            <p id="ttsFeedback" class="feedback">The system voice is used automatically until the local Kokoro service is connected.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="preferencesView" class="view content-view">
+        <div class="section-intro"><div><p>CONTROL</p><h2>Preferences</h2><span>Optional capabilities do nothing until you enable them.</span></div><label class="scope-picker">Apply to<select id="preferenceScope"><option value="">Global defaults</option></select></label></div>
+        <div class="panel section-panel voice-preference"><div class="panel-header"><div><h3>Voice & presence</h3><p>Choose how spoken responses sound on this computer.</p></div><span class="security-note">Local-first</span></div><div class="voice-control-row"><label>Voice profile<select id="voiceProfile"><option value="kokoro">Kokoro · Open source</option><option value="cinematic">Cinematic system voice</option><option value="system">System default</option></select></label><label>Response speed<select id="voiceRate"><option value="0.88">Measured</option><option value="0.96">Natural</option><option value="1.05">Quick</option></select></label><button id="previewVoice" class="secondary-button">Preview voice</button></div><p id="voiceDescription" class="feedback">Kokoro runs locally and falls back to the best available British system voice when offline.</p></div>
+        <div class="panel section-panel"><div class="panel-header"><div><h3>Feature permissions</h3><p>Project choices override global defaults. Changes are saved immediately.</p></div><span class="security-note">Ask by default</span></div><div id="featureChoices" class="preference-list"></div></div>
+      </section>
+
+      <section id="diagnosticsView" class="view content-view">
+        <div class="section-intro"><div><p>OBSERVABILITY</p><h2>Diagnostics</h2><span>Runtime health, recent operations, and security boundaries.</span></div><button id="refreshState" class="secondary-button">Refresh</button></div>
+        <div class="summary-grid four">
+          <article class="summary-card panel"><span>Provider</span><b id="diagProvider">Demo</b><small>Fallback enabled</small></article>
+          <article class="summary-card panel"><span>Completed turns</span><b id="turns">0</b><small id="successRate">0% successful</small></article>
+          <article class="summary-card panel"><span>Saved memories</span><b id="memoryCount">0</b><small>Stored locally</small></article>
+          <article class="summary-card panel"><span>REA adapter</span><b id="reaStatus">Unavailable</b><small>Reverse engineering</small></article>
+        </div>
+        <div class="split-grid diagnostics-grid"><div class="panel section-panel"><div class="panel-header"><div><h3>Recent operations</h3><p>Latest completed and failed turns.</p></div></div><div id="activity" class="table-list empty-list">No operations recorded.</div></div><div class="panel section-panel"><div class="panel-header"><div><h3>Security perimeter</h3><p>Current local runtime boundaries.</p></div></div><dl id="systemDetails" class="detail-list"></dl></div></div>
+      </section>
+    </main>
   </div>
   <div id="toast" role="status"></div>
-  <script src="/app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
