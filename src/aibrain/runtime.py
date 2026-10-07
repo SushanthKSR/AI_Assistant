@@ -19,11 +19,14 @@ from .events import Event
 from .feature_choices import FeatureChoiceStore
 from .memory import MemoryStore
 from .memory_pipeline import MemoryPipelineCatalog
+from .native_integrations import NativeIntegrationCatalog
 from .orchestrator import Orchestrator
 from .providers import DemoLLMProvider, OpenAICompatibleProvider, OpenAICompatibleTranscriptionProvider, OpenAICompatibleTTSProvider, ProviderValidationError
+from .project_intelligence import ProjectIntelligenceKernel
 from .registry import ProviderRegistry
 from .secret_store import SecretStore, SecretStoreError, system_secret_store
 from .settings import SettingsStore
+from .stateful_memory import StatefulMemoryStore
 from .tools import FileTools
 
 
@@ -49,6 +52,7 @@ class Brain:
         self.command_policy = CommandPolicy(config.allowed_roots)
         self.feature_choices = FeatureChoiceStore(config.data_dir / "preferences.db")
         self.memory_pipeline = MemoryPipelineCatalog(self.feature_choices)
+        self.native_integrations = NativeIntegrationCatalog(config.data_dir)
         self.command_runner = CommandRunner(self.command_policy, self.feature_choices)
         self.workspace_manager = GitWorkspaceManager(config.data_dir / "worktrees", config.allowed_roots)
         self.reverse_engineering = ReaAdapter(
@@ -57,6 +61,11 @@ class Brain:
             config.allowed_roots,
         )
         self.memory = MemoryStore(config.data_dir / "brain.db", config.vault_path)
+        self.stateful_memory = StatefulMemoryStore(config.data_dir / "stateful_memory.db")
+        self.project_intelligence = ProjectIntelligenceKernel(
+            config.data_dir / "project_intelligence.db",
+            self.stateful_memory,
+        )
         self.evaluation = EvaluationStore(config.data_dir / "evaluation.db")
         self.registry = ProviderRegistry()
         initial_validation: dict[str, object] = {
@@ -139,12 +148,41 @@ class Brain:
             size += pair_size
         return selected
 
-    async def stream(self, text: str, conversation_id: str = "default") -> AsyncIterator[Event]:
+    async def stream(
+        self,
+        text: str,
+        conversation_id: str = "default",
+        *,
+        project_id: str = "",
+        owner_id: str = "local-user",
+    ) -> AsyncIterator[Event]:
         conversation_id = conversation_id.strip()[:128] or "default"
+        project_context = ""
+        project_pack = None
+        if project_id:
+            self.feature_choices.require_enabled("intelligence.project_context")
+            project_pack = self.project_intelligence.context.compile(
+                project_id,
+                owner_id=owner_id,
+                query=text,
+                max_tokens=max(128, self.config.max_context_chars // 4),
+            )
+            project_context = project_pack.text
         intent = ""
         answer: list[str] = []
         completed = False
-        async for event in self.orchestrator.run(text, self._history(conversation_id)):
+        async for event in self.orchestrator.run(
+            text,
+            self._history(conversation_id),
+            project_context,
+        ):
+            if project_pack is not None and event.type.value == "context.ready":
+                event.data["project"] = {
+                    "id": project_pack.project_id,
+                    "items": len(project_pack.included_ids),
+                    "estimated_tokens": project_pack.estimated_tokens,
+                    "omitted_items": project_pack.omitted_items,
+                }
             if event.type.value == "turn.started":
                 intent = str(event.data.get("intent", ""))
             elif event.type.value == "response.delta":

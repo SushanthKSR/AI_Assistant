@@ -427,7 +427,7 @@ class BrainTests(unittest.TestCase):
 
         self.assertEqual(
             [item["id"] for item in core],
-            ["builtin", "memo", "cognee", "letta"],
+            ["builtin", "memo", "mem0", "cognee", "letta"],
         )
         self.assertEqual(core[0]["choice"], "enabled")
         self.assertTrue(all(item["choice"] == "ask" for item in core[1:]))

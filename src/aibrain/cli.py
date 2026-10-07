@@ -7,6 +7,8 @@ from pathlib import Path
 
 from .events import EventType
 from .runtime import Brain
+from .scenario import run_complex_coding_scenario
+from .notes_scenario import run_notes_app_scenario
 from .server import serve
 
 
@@ -42,6 +44,8 @@ def main() -> None:
     sub.add_parser("run", help="Start the local voice UI")
     sub.add_parser("doctor", help="Check runtime configuration")
     sub.add_parser("init", help="Create brain.yaml and local data folders")
+    sub.add_parser("scenario", help="Run the isolated complex coding scenario")
+    sub.add_parser("notes-scenario", help="Run the stateful notes application scenario")
     chat = sub.add_parser("chat", help="Send one text turn")
     chat.add_argument("message")
     args = parser.parse_args()
@@ -53,6 +57,14 @@ def main() -> None:
         target.write_text(EXAMPLE_CONFIG, encoding="utf-8")
         Brain.from_config(str(target))
         print(f"Created {target}, .aibrain/, and vault/")
+        return
+    if args.command == "scenario":
+        result = run_complex_coding_scenario()
+        print(json.dumps(result, indent=2))
+        return
+    if args.command == "notes-scenario":
+        result = run_notes_app_scenario()
+        print(json.dumps(result, indent=2))
         return
     brain = Brain.from_config(args.config)
     if args.command == "doctor":

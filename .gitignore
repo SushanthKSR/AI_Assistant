@@ -1,7 +1,8 @@
 .aibrain/
+.notes/
+.integrations/
 *.egg-info/
 __pycache__/
 .pytest_cache/
 .venv/
 vault/memory-*.md
-

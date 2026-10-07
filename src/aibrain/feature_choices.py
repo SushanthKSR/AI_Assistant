@@ -87,9 +87,29 @@ DEFAULT_FEATURES: tuple[FeatureDefinition, ...] = (
         "Share selected memories between enabled agent backends.",
     ),
     FeatureDefinition(
+        "intelligence.project_context",
+        "Project context compiler",
+        "Build token-budgeted context from project artifacts, decisions, checkpoints, and memory.",
+    ),
+    FeatureDefinition(
+        "intelligence.decision_support",
+        "Decision support",
+        "Record options, evidence, assumptions, confidence, approval, and outcomes for project decisions.",
+    ),
+    FeatureDefinition(
+        "intelligence.automatic_checkpoints",
+        "Automatic project checkpoints",
+        "Create resumable project checkpoints at approved workflow boundaries.",
+    ),
+    FeatureDefinition(
         "memory.provider.memo",
         "Memo integration",
         "Use Memo for compact coding-session continuity.",
+    ),
+    FeatureDefinition(
+        "memory.provider.mem0",
+        "Mem0 integration",
+        "Use Mem0 for user-, agent-, project-, and session-scoped memory operations.",
     ),
     FeatureDefinition(
         "memory.provider.cognee",

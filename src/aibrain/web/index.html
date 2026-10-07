@@ -90,12 +90,15 @@
       </section>
 
       <section id="projectsView" class="view content-view">
-        <div class="section-intro"><div><p>WORKSPACES</p><h2>Projects</h2><span>Approved folders and isolated coding sessions live here.</span></div></div>
-        <div class="summary-grid three">
+        <div class="section-intro"><div><p>WORKSPACES</p><h2>Projects</h2><span>Project intelligence, approved folders, and coding sessions live here.</span></div><div class="button-row"><a class="secondary-button guide-link" href="/guide.html" target="_blank">New user guide</a><button id="createLayaExample" class="primary-button">Load Laya example</button></div></div>
+        <div class="summary-grid four">
           <article class="summary-card panel"><span>Approved projects</span><b id="projectCount">0</b><small>Accessible to the assistant</small></article>
+          <article class="summary-card panel"><span>Intelligence projects</span><b id="intelligenceProjectCount">0</b><small>Persistent goals and decisions</small></article>
           <article class="summary-card panel"><span>Coding sessions</span><b id="codingSessionCount">0</b><small>Persistent local history</small></article>
           <article class="summary-card panel"><span>Isolation</span><b>Worktree</b><small>Available when enabled</small></article>
         </div>
+        <div class="panel section-panel"><div class="panel-header"><div><h3>Project intelligence</h3><p>Objectives, evidence, decisions, checkpoints, and next actions saved by the generalized brain.</p></div><span class="security-note">Token-aware</span></div><div id="intelligenceProjectList" class="intelligence-project-list"></div></div>
+        <div class="panel section-panel"><div class="panel-header"><div><h3>Native memory engines</h3><p>Verified runtime state only. Active means the upstream engine produced saved data on this machine.</p></div><span class="security-note">No simulation</span></div><div id="nativeIntegrationStatus" class="native-status-grid"></div><div id="nativeGraphPanel" class="native-graph-panel"></div></div>
         <div class="panel section-panel"><div class="panel-header"><div><h3>Approved projects</h3><p>The assistant cannot read outside these roots.</p></div></div><div id="projectList" class="project-list"></div></div>
         <div class="panel section-panel"><div class="panel-header"><div><h3>Recent coding sessions</h3><p>Tasks retain their lifecycle, review policy, and delivery choice.</p></div></div><div id="sessionList" class="table-list empty-list">No coding sessions yet.</div></div>
       </section>
@@ -152,7 +155,7 @@
       </section>
 
       <section id="diagnosticsView" class="view content-view">
-        <div class="section-intro"><div><p>OBSERVABILITY</p><h2>Diagnostics</h2><span>Runtime health, recent operations, and security boundaries.</span></div><button id="refreshState" class="secondary-button">Refresh</button></div>
+        <div class="section-intro"><div><p>OBSERVABILITY</p><h2>Diagnostics</h2><span>Runtime health, stateful memory behavior, recent operations, and security boundaries.</span></div><div class="button-row"><button id="runScenario" class="primary-button">Run behavior scenario</button><button id="refreshState" class="secondary-button">Refresh</button></div></div>
         <div class="summary-grid four">
           <article class="summary-card panel"><span>Provider</span><b id="diagProvider">Demo</b><small>Fallback enabled</small></article>
           <article class="summary-card panel"><span>Completed turns</span><b id="turns">0</b><small id="successRate">0% successful</small></article>
@@ -160,6 +163,7 @@
           <article class="summary-card panel"><span>REA adapter</span><b id="reaStatus">Unavailable</b><small>Reverse engineering</small></article>
         </div>
         <div class="split-grid diagnostics-grid"><div class="panel section-panel"><div class="panel-header"><div><h3>Recent operations</h3><p>Latest completed and failed turns.</p></div></div><div id="activity" class="table-list empty-list">No operations recorded.</div></div><div class="panel section-panel"><div class="panel-header"><div><h3>Security perimeter</h3><p>Current local runtime boundaries.</p></div></div><dl id="systemDetails" class="detail-list"></dl></div></div>
+        <div id="scenarioPanel" class="panel section-panel" hidden><div class="panel-header"><div><h3>Stateful behavior scenario</h3><p id="scenarioSummary">Waiting to run.</p></div><b id="scenarioStatus" class="status-tag">READY</b></div><div id="scenarioResults" class="table-list"></div></div>
       </section>
     </main>
   </div>

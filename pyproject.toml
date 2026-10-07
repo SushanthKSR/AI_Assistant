@@ -12,6 +12,7 @@ dependencies = []
 
 [project.scripts]
 aibrain = "aibrain.cli:main"
+aibrain-notes = "notes_app.server:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -22,3 +23,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 aibrain = ["web/*"]
+notes_app = ["web/*"]

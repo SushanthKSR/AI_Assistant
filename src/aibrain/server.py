@@ -3,12 +3,16 @@ from __future__ import annotations
 import asyncio
 import json
 import mimetypes
+import subprocess
+from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from .providers import ProviderValidationError, SpeechSynthesisError, TranscriptionError
+from .project_examples import ensure_laya_case_linking_project
 from .runtime import Brain
+from .scenario import run_complex_coding_scenario
 from .secret_store import SecretStoreError
 from .security import safe_path
 
@@ -57,6 +61,13 @@ def make_handler(brain: Brain):
                     "activity": brain.evaluation.recent(),
                     "memories": [{"id": m.id, "title": m.title, "content": m.content, "note_path": m.note_path} for m in brain.memory.recent()],
                     "memory_pipeline": brain.memory_pipeline.snapshot(),
+                    "native_integrations": brain.native_integrations.snapshot(),
+                    "project_intelligence": {
+                        "projects": [
+                            brain.project_intelligence.store.project_summary(project.id, owner_id="local-user")
+                            for project in brain.project_intelligence.store.projects(owner_id="local-user")
+                        ]
+                    },
                     "system": {"mode": "local_control_plane", "vault": str(brain.config.vault_path),
                                "allowed_roots": [str(root) for root in brain.config.allowed_roots],
                                "model": brain.config.model_name, "version": "0.1.0"},
@@ -92,6 +103,108 @@ def make_handler(brain: Brain):
 
         def do_POST(self) -> None:
             path = urlparse(self.path).path
+            if path == "/api/scenario/run":
+                try:
+                    self.json_response(run_complex_coding_scenario())
+                except (AssertionError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+                    self.json_response({"error": f"Scenario failed: {type(exc).__name__}: {exc}"}, 500)
+                return
+            if path == "/api/projects":
+                try:
+                    body = self.read_json()
+                    project = brain.project_intelligence.store.create_project(
+                        owner_id=str(body.get("owner_id", "local-user")),
+                        name=str(body.get("name", "")),
+                        objective=str(body.get("objective", "")),
+                        constraints=[str(item) for item in body.get("constraints", [])],
+                        metadata=dict(body.get("metadata", {})),
+                    )
+                    self.json_response({
+                        "id": project.id,
+                        "name": project.name,
+                        "objective": project.objective,
+                        "constraints": list(project.constraints),
+                        "metadata": project.metadata,
+                    }, 201)
+                except (TypeError, ValueError, json.JSONDecodeError) as exc:
+                    self.json_response({"error": str(exc)}, 400)
+                return
+            if path == "/api/project-examples/laya":
+                try:
+                    self.json_response(ensure_laya_case_linking_project(brain), 201)
+                except (KeyError, TypeError, ValueError) as exc:
+                    self.json_response({"error": str(exc)}, 400)
+                return
+            if path == "/api/project-context":
+                try:
+                    body = self.read_json()
+                    brain.feature_choices.require_enabled("intelligence.project_context")
+                    pack = brain.project_intelligence.context.compile(
+                        str(body.get("project_id", "")),
+                        owner_id=str(body.get("owner_id", "local-user")),
+                        query=str(body.get("query", "")),
+                        max_tokens=int(body.get("max_tokens", 1200)),
+                    )
+                    self.json_response(pack.as_dict())
+                except (KeyError, PermissionError, TypeError, ValueError, json.JSONDecodeError) as exc:
+                    self.json_response({"error": str(exc)}, 400)
+                return
+            if path.startswith("/api/projects/"):
+                try:
+                    body = self.read_json()
+                    parts = [part for part in path.split("/") if part]
+                    if len(parts) != 4:
+                        raise ValueError("Expected a project resource endpoint")
+                    project_id, resource = parts[2], parts[3]
+                    owner_id = str(body.get("owner_id", "local-user"))
+                    store = brain.project_intelligence.store
+                    if resource == "artifacts":
+                        item = store.add_artifact(
+                            project_id,
+                            owner_id=owner_id,
+                            kind=str(body.get("kind", "")),
+                            title=str(body.get("title", "")),
+                            summary=str(body.get("summary", "")),
+                            source_uri=str(body.get("source_uri", "")),
+                            content_hash=str(body.get("content_hash", "")),
+                            metadata=dict(body.get("metadata", {})),
+                        )
+                        result = asdict(item)
+                    elif resource == "decisions":
+                        brain.feature_choices.require_enabled("intelligence.decision_support")
+                        item = store.record_decision(
+                            project_id,
+                            owner_id=owner_id,
+                            question=str(body.get("question", "")),
+                            options=[str(value) for value in body.get("options", [])],
+                            chosen_option=str(body.get("chosen_option", "")),
+                            rationale=str(body.get("rationale", "")),
+                            assumptions=[str(value) for value in body.get("assumptions", [])],
+                            evidence_ids=[str(value) for value in body.get("evidence_ids", [])],
+                            confidence=float(body.get("confidence", 0)),
+                            reversibility=str(body.get("reversibility", "reversible")),
+                            status=str(body.get("status", "proposed")),
+                        )
+                        result = asdict(item)
+                    elif resource == "checkpoints":
+                        brain.feature_choices.require_enabled("intelligence.automatic_checkpoints")
+                        item = store.save_checkpoint(
+                            project_id,
+                            owner_id=owner_id,
+                            session_id=str(body.get("session_id", "")),
+                            summary=str(body.get("summary", "")),
+                            completed=[str(value) for value in body.get("completed", [])],
+                            changed=[str(value) for value in body.get("changed", [])],
+                            blockers=[str(value) for value in body.get("blockers", [])],
+                            next_steps=[str(value) for value in body.get("next_steps", [])],
+                        )
+                        result = asdict(item)
+                    else:
+                        raise ValueError("Unknown project resource")
+                    self.json_response(result, 201)
+                except (KeyError, PermissionError, TypeError, ValueError, json.JSONDecodeError) as exc:
+                    self.json_response({"error": str(exc)}, 400)
+                return
             if path == "/api/tts/configure":
                 try:
                     body = self.read_json()
@@ -232,6 +345,8 @@ def make_handler(brain: Brain):
                 body = self.read_json()
                 text = str(body.get("text", "")).strip()
                 conversation_id = str(body.get("conversation_id", "default"))
+                project_id = str(body.get("project_id", ""))
+                owner_id = str(body.get("owner_id", "local-user"))
                 if not text:
                     raise ValueError("Message is required")
             except (ValueError, json.JSONDecodeError) as exc:
@@ -244,7 +359,12 @@ def make_handler(brain: Brain):
             self.end_headers()
 
             async def send() -> None:
-                async for event in brain.stream(text, conversation_id):
+                async for event in brain.stream(
+                    text,
+                    conversation_id,
+                    project_id=project_id,
+                    owner_id=owner_id,
+                ):
                     self.wfile.write((json.dumps(event.as_dict()) + "\n").encode())
                     self.wfile.flush()
 
