@@ -1,0 +1,9 @@
+.venv
+.git
+.env
+.davinci
+__pycache__
+.pytest_cache
+.ruff_cache
+cdk.out
+*.egg-info

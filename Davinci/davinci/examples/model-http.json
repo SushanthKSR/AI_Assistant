@@ -1,0 +1,17 @@
+{
+  "model_id": "text-length",
+  "version": "v1",
+  "provider": "http",
+  "plugin_version": "1",
+  "operation": "predict",
+  "options": {"endpoint": "http://127.0.0.1:9000/predict"},
+  "input_schema": {
+    "type": "object", "required": ["text"],
+    "properties": {"text": {"type": "string", "maxLength": 10000}},
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object", "required": ["length"],
+    "properties": {"length": {"type": "integer"}}
+  }
+}

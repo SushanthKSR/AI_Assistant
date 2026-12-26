@@ -1,0 +1,16 @@
+{
+  "request_id": "training-001",
+  "recipe": {
+    "recipe_id": "classifier-retrain", "version": "v1", "model_id": "classifier",
+    "image_uri": "123456789012.dkr.ecr.us-east-1.amazonaws.com/davinci-training@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "entrypoint": ["python", "/opt/program/train.py"],
+    "hyperparameters": {"epochs": "3", "learning_rate": "0.001", "batch_size": "32"},
+    "channels": {
+      "train": "s3://your-approved-dataset-bucket/classifier/revision-001/train/",
+      "validation": "s3://your-approved-dataset-bucket/classifier/revision-001/validation/"
+    },
+    "dataset_revision": "revision-001",
+    "instance_type": "ml.m5.large", "instance_count": 1,
+    "max_runtime_seconds": 3600, "trainable_components": []
+  }
+}
