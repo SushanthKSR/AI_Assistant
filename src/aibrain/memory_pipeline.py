@@ -10,6 +10,7 @@ from .feature_choices import FeatureChoice, FeatureChoiceStore
 class MemoryProviderId(StrEnum):
     BUILTIN = "builtin"
     MEMO = "memo"
+    MEM0 = "mem0"
     COGNEE = "cognee"
     GRAPHITI = "graphiti"
     LETTA = "letta"
@@ -20,6 +21,7 @@ class MemoryProviderId(StrEnum):
 class MemoryRole(StrEnum):
     DURABLE_FACTS = "durable_facts"
     SESSION_CONTINUITY = "session_continuity"
+    USER_MEMORY = "user_memory"
     KNOWLEDGE_DISTILLATION = "knowledge_distillation"
     TEMPORAL_RELATIONSHIPS = "temporal_relationships"
     AGENT_STATE = "agent_state"
@@ -83,6 +85,15 @@ PROVIDERS: tuple[MemoryProviderSpec, ...] = (
         "Resume coding work with compact, project-scoped context.",
     ),
     MemoryProviderSpec(
+        MemoryProviderId.MEM0,
+        "Mem0",
+        MemoryRole.USER_MEMORY,
+        "memory.provider.mem0",
+        IntegrationMaturity.SUPPORTED_ADAPTER,
+        True,
+        "Store, find, update, and forget memories within explicit user and agent scopes.",
+    ),
+    MemoryProviderSpec(
         MemoryProviderId.COGNEE,
         "Cognee",
         MemoryRole.KNOWLEDGE_DISTILLATION,
@@ -134,12 +145,14 @@ PRESETS: dict[PipelinePreset, tuple[MemoryProviderId, ...]] = {
     PipelinePreset.CODING_CORE: (
         MemoryProviderId.BUILTIN,
         MemoryProviderId.MEMO,
+        MemoryProviderId.MEM0,
         MemoryProviderId.COGNEE,
         MemoryProviderId.LETTA,
     ),
     PipelinePreset.CODING_WITH_LEARNING: (
         MemoryProviderId.BUILTIN,
         MemoryProviderId.MEMO,
+        MemoryProviderId.MEM0,
         MemoryProviderId.COGNEE,
         MemoryProviderId.LETTA,
         MemoryProviderId.HINDSIGHT,
@@ -147,6 +160,7 @@ PRESETS: dict[PipelinePreset, tuple[MemoryProviderId, ...]] = {
     PipelinePreset.PERSONAL_AGENT: (
         MemoryProviderId.BUILTIN,
         MemoryProviderId.MEMO,
+        MemoryProviderId.MEM0,
         MemoryProviderId.GRAPHITI,
         MemoryProviderId.LETTA,
     ),

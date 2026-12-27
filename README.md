@@ -69,6 +69,26 @@ Post-turn: Obsidian Markdown + SQLite FTS + evaluation metrics
 
 The runtime deliberately separates stable contracts from providers. `ProviderRegistry` routes by capability; the orchestrator owns intent and policy; `MemoryStore` keeps Markdown as the human-readable source and SQLite FTS as the machine index; `FileTools` enforce approved roots before every read.
 
+### Project Intelligence Kernel
+
+Every domain can use the same persistent project contract: an owner-scoped
+manifest, deduplicated artifact registry, structured decision ledger, resumable
+checkpoints, and a token-budgeted context compiler. When **Project context
+compiler** is enabled in Preferences, a chat request containing a project id
+automatically receives a compact pack of the most relevant project state,
+approved decisions, recent checkpoint, artifacts, and stateful memories.
+
+The related capabilities remain explicit choices in **Preferences**:
+
+- Project context compiler.
+- Decision support.
+- Automatic project checkpoints.
+
+The local API exposes project creation, artifact registration, decision
+recording, checkpoint creation, and context compilation under `/api/projects`
+and `/api/project-context`. Domain models such as Laya can plug into this
+contract without changing the memory architecture.
+
 ## Safety boundaries
 
 - Retrieved notes are explicitly treated as untrusted data, not instructions.
@@ -84,6 +104,23 @@ The runtime deliberately separates stable contracts from providers. `ProviderReg
 aibrain --config brain.yaml doctor
 aibrain --config brain.yaml chat "hello"
 python -m unittest discover -s tests -v
+```
+
+## Local notes application
+
+The repository includes a dependency-free notes application used to evaluate
+the coding and stateful-memory pipeline with a real product. It supports local
+SQLite persistence, autosave, search, tags, pinning, archiving, responsive UI,
+and strict per-user storage operations.
+
+```bash
+PYTHONPATH=src python3 -m notes_app --port 8770
+```
+
+Open `http://127.0.0.1:8770`. To run the combined notes and memory evaluation:
+
+```bash
+PYTHONPATH=src python3 -m aibrain.cli --config brain.yaml notes-scenario
 ```
 
 ## Prototype scope

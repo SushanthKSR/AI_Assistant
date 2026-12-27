@@ -1,0 +1,68 @@
+{
+  "report_version": 1,
+  "recorded_on": "2026-10-06",
+  "application": {
+    "name": "Notes",
+    "url": "http://127.0.0.1:8770",
+    "storage": "SQLite WAL",
+    "external_dependencies": 0,
+    "features": [
+      "create",
+      "edit",
+      "autosave",
+      "delete",
+      "search",
+      "tags",
+      "pin",
+      "archive",
+      "restore",
+      "user isolation",
+      "responsive UI"
+    ]
+  },
+  "scenario": {
+    "name": "Build and use a stateful local notes application",
+    "status": "PASS",
+    "checks_passed": 10,
+    "checks_total": 10,
+    "checks": [
+      {"area": "User choices", "result": "PASS", "detail": "Stateful features were explicitly enabled while GitHub PR delivery stayed disabled"},
+      {"area": "Notes product behavior", "result": "PASS", "detail": "Create, update, tag search, pin, archive, ordering, and user isolation passed"},
+      {"area": "Mem0 personalization", "result": "PASS", "detail": "The user's evolving editor preference was updated with history and did not leak"},
+      {"area": "Memo resume", "result": "PASS", "detail": "A later coding session recovered the precise next step and completed work"},
+      {"area": "Cognee knowledge", "result": "PASS", "detail": "Architecture research was promoted into reusable knowledge with provenance"},
+      {"area": "Graphiti evolution", "result": "PASS", "detail": "The implemented SQLite fact superseded localStorage while preserving history"},
+      {"area": "Letta agent identity", "result": "PASS", "detail": "Builder behavior persisted across sessions without leaking to another agent"},
+      {"area": "Hindsight reflection", "result": "PASS", "detail": "A privacy lesson was derived from traceable decision and experience records"},
+      {"area": "OpenMemory portability", "result": "PASS", "detail": "Selected notes-project context moved to a new namespace with source provenance"},
+      {"area": "Application restart", "result": "PASS", "detail": "Notes, tags, pin/archive state, preferences, and coding checkpoint survived restart"}
+    ]
+  },
+  "browser_acceptance": {
+    "status": "PASS",
+    "note": "Memory architecture",
+    "autosave_after_reload": true,
+    "pin": true,
+    "archive_and_restore": true,
+    "multi_term_search": true
+  },
+  "regression_suite": {
+    "status": "PASS",
+    "tests_passed": 51,
+    "tests_failed": 0,
+    "tests_errored": 0,
+    "duration_seconds": 8.722
+  },
+  "coverage_boundary": {
+    "verified": "The live Notes UI/API, SQLite note storage, and normalized local stateful-memory contracts",
+    "not_contacted": [
+      "Mem0 server",
+      "Memo runtime",
+      "Cognee runtime",
+      "Graphiti database",
+      "Letta server",
+      "Hindsight service",
+      "OpenMemory service"
+    ]
+  }
+}

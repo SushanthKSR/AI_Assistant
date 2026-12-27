@@ -1,0 +1,30 @@
+{
+  "report_version": 1,
+  "recorded_on": "2026-10-08",
+  "status": "PASS",
+  "kernel_tests": {"passed": 6, "failed": 0},
+  "complete_suite": {"passed": 57, "failed": 0, "duration_seconds": 9.527},
+  "capabilities": [
+    "owner-scoped project manifests",
+    "deduplicated artifact registry",
+    "structured decision ledger",
+    "resumable checkpoints",
+    "token-budgeted context compiler",
+    "automatic enabled project context",
+    "context inclusion and omission telemetry",
+    "consent-gated project intelligence features",
+    "local project intelligence API",
+    "visible Laya example project",
+    "new-user onboarding guide"
+  ],
+  "permissions": {
+    "intelligence.project_context": "ask",
+    "intelligence.decision_support": "ask",
+    "intelligence.automatic_checkpoints": "ask"
+  },
+  "boundaries": [
+    "No external embedding or reranking service is required",
+    "The compiler supports decisions but does not make high-impact domain decisions",
+    "External models such as Laya remain versioned adapters"
+  ]
+}

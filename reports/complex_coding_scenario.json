@@ -1,0 +1,59 @@
+{
+  "report_version": 2,
+  "recorded_on": "2026-10-06",
+  "scenario": {
+    "name": "Complex coding and stateful memory behavior",
+    "objective": "Verify user-visible coding and memory behavior across scopes, sessions, agents, temporal changes, portability, and restart.",
+    "choices": {
+      "coding.isolated_worktrees": "enabled for project",
+      "coding.reverse_engineering": "enabled for project",
+      "coding.run_tests": "enabled globally",
+      "coding.github_pull_request": "disabled for project",
+      "memory.session_continuity": "enabled for project",
+      "memory.provider.memo": "enabled for project",
+      "memory.provider.mem0": "enabled for project",
+      "memory.provider.cognee": "enabled for project",
+      "memory.provider.graphiti": "enabled for project",
+      "memory.provider.letta": "enabled for project",
+      "memory.provider.hindsight": "enabled for project",
+      "memory.provider.openmemory": "enabled for project"
+    }
+  },
+  "result": {
+    "status": "PASS",
+    "checks_passed": 15,
+    "checks_total": 15,
+    "checks": [
+      {"area": "Capability routing", "result": "PASS", "detail": "Coding is active; unfinished domains stay unavailable"},
+      {"area": "Consent controls", "result": "PASS", "detail": "Project permissions enabled selectively; GitHub delivery remains disabled"},
+      {"area": "Memory pipeline", "result": "PASS", "detail": "Durable memory plus Memo, Mem0, Cognee, and Letta resolved as enabled"},
+      {"area": "Mem0 scoped lifecycle", "result": "PASS", "detail": "Add, search, user isolation, update history, and forget behaved correctly"},
+      {"area": "Memo cross-session resume", "result": "PASS", "detail": "A project checkpoint was recalled without depending on the original session id"},
+      {"area": "Cognee knowledge promotion", "result": "PASS", "detail": "Session research became durable project knowledge with its source retained"},
+      {"area": "Graphiti temporal truth", "result": "PASS", "detail": "Current ownership superseded the old fact while provenance and validity history remained queryable"},
+      {"area": "Letta persistent identity", "result": "PASS", "detail": "Agent state crossed conversation boundaries but did not leak to another agent"},
+      {"area": "Hindsight reflection", "result": "PASS", "detail": "Decisions and experiences produced a traceable reflection with source memory ids"},
+      {"area": "OpenMemory portability", "result": "PASS", "detail": "A scoped export imported into a new namespace with source provenance"},
+      {"area": "Coding session", "result": "PASS", "detail": "An isolated worktree was created; review and pull-request delivery remained optional"},
+      {"area": "Tools and command policy", "result": "PASS", "detail": "Repository search succeeded and trusted tests passed without a shell"},
+      {"area": "Reverse engineering", "result": "PASS", "detail": "Consent-gated REA JSON boundary built and parsed correctly"},
+      {"area": "Orchestration", "result": "PASS", "detail": "Recall, file-tool routing, contextual chat, streaming, and telemetry all completed"},
+      {"area": "Restart continuity", "result": "PASS", "detail": "Sessions, choices, durable memories, agent state, and current temporal facts survived restart"}
+    ]
+  },
+  "regression_suite": {
+    "status": "PASS",
+    "tests_passed": 47,
+    "tests_failed": 0,
+    "tests_errored": 0,
+    "duration_seconds": 8.630
+  },
+  "coverage_boundary": {
+    "verified": "The application's SQLite-backed normalized behavioral contract and coding workflow",
+    "not_contacted": ["Mem0 server", "Memo runtime", "Cognee runtime", "Graphiti database", "Letta server", "Hindsight service", "OpenMemory service", "REA executable"]
+  },
+  "commands": {
+    "scenario": "PYTHONPATH=src python3 -m aibrain.cli --config brain.yaml scenario",
+    "full_suite": "PYTHONPATH=src python3 -m unittest discover -s tests -v"
+  }
+}

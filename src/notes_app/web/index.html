@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07110f">
+  <title>Notes</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <header class="brand"><span class="mark">N</span><div><strong>Notes</strong><small>Local workspace</small></div></header>
+      <button id="newNote" class="new-button"><span>＋</span> New note</button>
+      <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search notes" autocomplete="off"></label>
+      <nav>
+        <button class="nav-item active" data-view="notes"><span>▱</span> Notes <b id="noteCount">0</b></button>
+        <button class="nav-item" data-view="archive"><span>◇</span> Archive <b id="archiveCount">0</b></button>
+      </nav>
+      <footer><span class="status-dot"></span> Saved locally</footer>
+    </aside>
+
+    <main>
+      <section class="list-pane">
+        <div class="list-heading"><div><small id="eyebrow">WORKSPACE</small><h1 id="viewTitle">All notes</h1></div><button id="mobileNew" aria-label="New note">＋</button></div>
+        <div id="notes" class="notes-list"></div>
+        <div id="empty" class="empty" hidden><div>✦</div><strong>No notes here</strong><span>Create a note or change your search.</span></div>
+      </section>
+
+      <section id="editor" class="editor" hidden>
+        <div class="editor-toolbar">
+          <span id="saveState">Saved</span>
+          <div>
+            <button id="pin" title="Pin note" aria-label="Pin note">⌁</button>
+            <button id="archive" title="Archive note" aria-label="Archive note">◇</button>
+            <button id="delete" class="danger" title="Delete note" aria-label="Delete note">⌫</button>
+          </div>
+        </div>
+        <input id="title" class="title" aria-label="Note title" placeholder="Untitled">
+        <input id="tags" class="tags" aria-label="Comma-separated tags" placeholder="Add tags, separated by commas">
+        <textarea id="body" aria-label="Note body" placeholder="Start writing…"></textarea>
+        <div class="editor-footer"><span id="updated"></span><span id="wordCount">0 words</span></div>
+      </section>
+
+      <section id="welcome" class="welcome"><div class="welcome-mark">N</div><h2>Your thoughts, in one quiet place.</h2><p>Select a note or create something new.</p><button id="welcomeNew">Create a note</button></section>
+    </main>
+  </div>
+  <div id="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
