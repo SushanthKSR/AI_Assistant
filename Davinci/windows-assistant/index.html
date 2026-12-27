@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Northstar · Desktop assistant lab</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><a class="brand" href="/">✳ <span>northstar</span></a><span class="header-label">DESKTOP ASSISTANT LAB</span><span class="badge"><i></i> Local simulation</span></header>
+<main>
+<div class="intro"><div><div class="eyebrow">YOUR DESKTOP. YOUR CALL.</div><h1>A little help.<br>A lot of control.</h1><p>Give it a task. Review the steps. Stay in charge.</p></div><div class="privacy"><span>◈</span><div><strong>A safe place to experiment</strong><p>Only the desktop below can change.<br>No screen capture, network calls, or real emails.</p></div></div></div>
+<div class="workspace"><section class="desk-panel"><div class="panel-bar"><span><span class="dot"></span> Windows sandbox</span><span class="muted">SIMULATED ENVIRONMENT</span></div>
+<div class="desktop"><div class="desktop-icons"><button data-open="Notes">▤<span>Notes</span></button><button data-open="Files">▰<span>Files</span></button><button data-open="Mail">✉<span>Mail</span></button></div>
+<div id="welcome"><div class="desktop-mark">✳</div><h2>Room to try things.</h2><p>Your real desktop stays yours.</p></div>
+<article id="app-window" hidden><div class="window-bar"><strong id="app-title"></strong><span>— &nbsp; □ &nbsp; ×</span></div><div id="app-content"></div></article>
+<div class="taskbar"><span class="windows-logo">⊞</span><span class="search">⌕ &nbsp; Your simulated desktop</span><span>▰ &nbsp; ▤ &nbsp; ✉</span><span class="clock">12:00<br>Demo session</span></div></div>
+<div class="desk-footer"><span>◎ &nbsp; Capture off · Microphone off</span><button id="reset" class="text-button">Reset demo ↺</button></div>
+</section>
+<aside class="control"><div class="control-heading"><h2>Let’s do something.</h2><span class="tiny-badge">OFFLINE PLANNER</span></div>
+<label for="request">What would you like to do?</label><textarea id="request" rows="3" maxlength="1000" placeholder="Open Notes and type Hello, Windows"></textarea>
+<button id="plan" class="primary">Preview plan <span>↗</span></button><p id="error" role="alert"></p>
+<div class="examples"><span class="small-label">TRY A TASK</span><div id="examples"></div></div>
+<div class="plan-heading"><h3>Action plan</h3><span id="status">Ready</span></div><div id="plan-list" aria-live="polite"></div>
+<div id="confirmation" hidden><strong>One more check.</strong><p id="confirm-description"></p><div class="button-row"><button id="confirm" class="primary">Approve action</button><button id="decline" class="secondary">Decline</button></div></div>
+<div class="button-row run-buttons"><button id="approve" class="primary" disabled>Approve & run</button><button id="stop" class="stop" disabled>■ Stop <kbd>Esc</kbd></button></div>
+<details><summary>Allowed apps <span>3 available</span></summary><div id="permissions"><label><input type="checkbox" value="Notes" checked> Notes</label><label><input type="checkbox" value="Files" checked> Files</label><label><input type="checkbox" value="Mail" checked> Mail</label></div></details>
+</aside></div>
+<section class="activity"><div><h3>Session activity</h3><p>In memory only. Cleared when you reload.</p></div><ol id="activity" aria-live="polite"></ol></section>
+<footer><span>01 / PROTOTYPE</span><span>Windows execution and voice input are planned, not connected.</span><span>Built around your permission.</span></footer>
+</main><script type="module" src="app.mjs"></script></body></html>

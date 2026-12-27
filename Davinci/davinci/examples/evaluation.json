@@ -1,0 +1,7 @@
+{
+  "run_id": "eval-001", "model_id": "text-length", "version": "v1",
+  "examples": [
+    {"payload": {"text": "hello"}, "expected": {"length": 5}},
+    {"payload": {"text": ""}, "expected": {"length": 0}}
+  ]
+}

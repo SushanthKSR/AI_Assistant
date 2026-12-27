@@ -1,0 +1,7 @@
+{
+  "feedback_id": "label-001",
+  "request_id": "example-001",
+  "correct": true,
+  "expected_output": {"length": 5},
+  "note": "Reviewed expected result"
+}

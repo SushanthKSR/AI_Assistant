@@ -1,0 +1,9 @@
+{
+  "model_id": "team-chat", "version": "v1", "provider": "bedrock",
+  "operation": "converse", "plugin_version": "1",
+  "options": {
+    "model_id": "REPLACE_WITH_YOUR_APPROVED_MODEL_OR_INFERENCE_PROFILE",
+    "region": "us-east-1", "inference_config": {"maxTokens": 256, "temperature": 0.2}
+  },
+  "input_schema": {"type": "object", "required": ["messages"]}
+}

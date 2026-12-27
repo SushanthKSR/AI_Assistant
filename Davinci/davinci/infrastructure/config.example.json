@@ -1,0 +1,14 @@
+{
+  "account": "123456789012",
+  "region": "us-east-1",
+  "certificate_arn": "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000",
+  "api_keys_secret_arn": "arn:aws:secretsmanager:us-east-1:123456789012:secret:davinci-api-keys-AbCdEf",
+  "caller_cidr": "10.0.0.0/8",
+  "tenants": ["team-a"],
+  "http_hosts": ["model-service.internal"],
+  "data_buckets": ["your-approved-dataset-bucket"],
+  "training_image_prefixes": ["123456789012.dkr.ecr.us-east-1.amazonaws.com/davinci-training@sha256:"],
+  "training_repository_arns": ["arn:aws:ecr:us-east-1:123456789012:repository/davinci-training"],
+  "bedrock_resource_arns": ["arn:aws:bedrock:us-east-1::foundation-model/REPLACE_WITH_APPROVED_MODEL"],
+  "provider_secret_arns": []
+}
